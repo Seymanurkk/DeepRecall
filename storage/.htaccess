@@ -1,0 +1,7 @@
+# Protect internal local storage files from direct HTTP browsing
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Deny from all
+</IfModule>

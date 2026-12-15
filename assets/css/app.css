@@ -1,0 +1,292 @@
+/* DeepRecall — Architectural Obsidian & Linear Design System (SF Pro Text) */
+
+:root {
+  --font-sf: "SF Pro Text", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --bg-base: #0A0A0C;
+  --bg-rail: #101012;
+  --bg-panel: #141417;
+  --bg-elevated: #1A1A1E;
+  --bg-hover: rgba(255, 255, 255, 0.045);
+
+  --border-hairline: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+
+  --accent: #7C5CFC;
+  --accent-soft: rgba(124, 92, 252, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  font-family: var(--font-sf);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  letter-spacing: -0.012em;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+code, pre, .font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Precision macOS Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Architectural Surfaces — Zero Neon Slop */
+.dr-surface {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+}
+
+.dr-elevated {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+}
+
+.dr-modal {
+  background: #121215;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+}
+
+/* Activity Ribbon Icons */
+.ribbon-btn {
+  position: relative;
+  color: #71717A;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.ribbon-btn:hover {
+  color: #E4E4E7;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+.ribbon-btn.active {
+  color: #F4F4F5;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.ribbon-btn.active::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+/* Buttons — Crisp Apple / Linear Hierarchy */
+.btn-primary {
+  background: #F4F4F5;
+  color: #09090B;
+  font-weight: 500;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+.btn-primary:hover {
+  background: #FFFFFF;
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+}
+
+.btn-secondary {
+  background: #18181B;
+  color: #E4E4E7;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.btn-secondary:hover {
+  background: #222226;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.btn-ghost {
+  color: #A1A1AA;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.btn-ghost:hover {
+  color: #F4F4F5;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Clean Segmented Controls */
+.seg-group {
+  background: #0D0D10;
+  border: 1px solid var(--border-hairline);
+  padding: 2px;
+  border-radius: 8px;
+}
+.seg-item {
+  color: #71717A;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+.seg-item:hover {
+  color: #D4D4D8;
+}
+.seg-item.active {
+  background: #232329;
+  color: #F4F4F5;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* Obsidian Editorial Markdown Preview */
+.md-preview {
+  line-height: 1.74;
+  color: #D4D4D8;
+  font-size: 14px;
+}
+.md-preview h1 {
+  font-size: 22px;
+  font-weight: 600;
+  color: #FAFAFA;
+  letter-spacing: -0.025em;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.md-preview h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #F4F4F5;
+  letter-spacing: -0.018em;
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+.md-preview h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #E4E4E7;
+  margin-top: 16px;
+  margin-bottom: 6px;
+}
+.md-preview p {
+  margin-bottom: 12px;
+}
+.md-preview ul, .md-preview ol {
+  padding-left: 20px;
+  margin-bottom: 12px;
+}
+.md-preview ul { list-style-type: disc; }
+.md-preview ol { list-style-type: decimal; }
+.md-preview li { margin-bottom: 5px; }
+.md-preview blockquote {
+  border-left: 2px solid var(--accent);
+  background: rgba(124, 92, 252, 0.06);
+  padding: 10px 14px;
+  border-radius: 0 6px 6px 0;
+  margin: 14px 0;
+  color: #D4D4D8;
+  font-size: 13px;
+}
+.md-preview code {
+  background: rgba(255, 255, 255, 0.06);
+  color: #E4E4E7;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+.md-preview pre {
+  background: #0D0D10;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+.md-preview pre code {
+  background: transparent;
+  padding: 0;
+  color: #D4D4D8;
+}
+.md-preview img {
+  max-width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border-hairline);
+  margin: 12px 0;
+}
+.md-preview hr {
+  border: none;
+  border-top: 1px solid var(--border-hairline);
+  margin: 18px 0;
+}
+
+.wikilink-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(124, 92, 252, 0.12);
+  color: #C4B5FD;
+  border: 1px solid rgba(124, 92, 252, 0.28);
+  padding: 1px 7px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.wikilink-chip:hover {
+  background: rgba(124, 92, 252, 0.24);
+  color: #FFFFFF;
+}
+.tag-chip {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.05);
+  color: #A1A1AA;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+}
+
+.cli-screen {
+  background: #08080A;
+  font-family: var(--font-mono);
+}
+
+/* PWA Standalone & Safe-Area Support */
+html, body {
+  overscroll-behavior: none;
+}
+
+@media (display-mode: standalone) {
+  header {
+    padding-top: env(safe-area-inset-top, 0px);
+    height: calc(3rem + env(safe-area-inset-top, 0px));
+  }
+  body > div.flex {
+    height: calc(100dvh - 3rem - env(safe-area-inset-top, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  #pwaInstallBtn {
+    display: none !important;
+  }
+}

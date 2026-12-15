@@ -1,0 +1,19 @@
+# Secrets & Local Configuration (NEVER COMMIT API KEYS)
+config.local.php
+.env
+.env.*
+
+# User's Local-First Personal Vault & Runtime Storage
+vault/*/*.md
+vault/_MASTER_CONTEXT.md
+vault/_USER_PROFILE.md
+vault/assets/*
+!vault/assets/.gitkeep
+storage/*.json
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

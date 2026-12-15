@@ -1,0 +1,39 @@
+# DeepRecall — Apache Shared Hosting Configuration
+Options -Indexes
+
+# PWA Manifest & Service Worker MIME / Cache Headers
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+    AddType image/svg+xml .svg
+</IfModule>
+
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_value upload_max_filesize 32M
+    php_value post_max_size 36M
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-DeepRecall-Privacy "Local-First-Zero-External-Upload"
+
+    <FilesMatch "^(sw\.js|manifest\.webmanifest)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Service-Worker-Allowed "/"
+    </FilesMatch>
+</IfModule>
+
+# Protect sensitive config & CLI files from web access
+<FilesMatch "^(config\.php|config\.local\.php|config\.local\.example\.php|README\.md|\.env)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^cli/ - [F,L]
+    RewriteRule ^storage/ - [F,L]
+</IfModule>

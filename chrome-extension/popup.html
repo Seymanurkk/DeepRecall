@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepRecall Auto-Sync</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="DeepRecall" class="logo" />
+        <div>
+          <div class="title">DeepRecall</div>
+          <div class="sub">Claude · ChatGPT · Gemini Sync</div>
+        </div>
+      </div>
+      <div class="status-badge" id="serverBadge">
+        <span class="dot idle" id="serverDot"></span>
+        <span id="serverBadgeText">Kontrol…</span>
+      </div>
+    </header>
+
+    <!-- Active Tab Detection Card -->
+    <section class="card" id="activeTabCard">
+      <div class="row-between">
+        <span class="label">AKTİF SOHBET SEKMESİ</span>
+        <span class="mono-pill" id="tabPlatformPill">—</span>
+      </div>
+      <div class="tab-title" id="tabTitle">Desteklenen bir AI sekmesi açın (Claude, ChatGPT, Gemini)</div>
+      <div class="tab-meta" id="tabMeta">0 mesaj algılandı</div>
+      <div class="btn-row">
+        <button id="btnSyncNow" class="btn-primary" disabled>Bu Sohbeti Şimdi Çek</button>
+        <button id="btnOpenApp" class="btn-secondary">Uygulamayı Aç</button>
+      </div>
+      <div class="feedback" id="syncFeedback"></div>
+    </section>
+
+    <!-- Settings -->
+    <section class="card">
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-title">Otomatik Senkronizasyon</div>
+          <div class="toggle-desc">Her yeni mesaj, dosya ve AI yanıtını otomatik çek</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chkAutoSync" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-title">DeepSeek Ara AI Özeti</div>
+          <div class="toggle-desc">%100 tam sohbetin üstüne yapılandırılmış özet ekle</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chkAiSummary" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-title">Sayfa İçi Durum Rozeti</div>
+          <div class="toggle-desc">Sağ altta kompakt eşitleme göstergesi</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chkFloatingPill" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="field">
+        <label class="label" for="selDomain">HEDEF ALAN (BEYİN LOBU)</label>
+        <select id="selDomain" class="input">
+          <option value="auto">Otomatik Sınıflandır (5 Hedef Alan)</option>
+          <option value="ders-calisma">Ders Çalışma (Parietal)</option>
+          <option value="makale-yazma">Makale Yazma (Oksipital)</option>
+          <option value="tez-yazma">Tez Yazma (Prefrontal)</option>
+          <option value="ingilizce-calisma">İngilizce Çalışma (Broca/Wernicke)</option>
+          <option value="kisiler-gunluk-hayat">Kişiler &amp; Günlük Hayat (Temporal)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="label" for="inpServerUrl">DEEPRECALL SUNUCU URL (YEREL / HOSTİNG)</label>
+        <input id="inpServerUrl" type="text" class="input mono" placeholder="http://127.0.0.1:8088" />
+      </div>
+
+      <div class="field">
+        <label class="label" for="inpToken">BEARER TOKEN (İSTEĞE BAĞLI · HOSTİNG)</label>
+        <input id="inpToken" type="password" class="input mono" placeholder="config.php -> DEEPRECALL_MCP_TOKEN" />
+      </div>
+
+      <button id="btnSaveSettings" class="btn-secondary full">Ayarları Kaydet &amp; Test Et</button>
+    </section>
+
+    <!-- Recent Synced Conversations -->
+    <section class="card">
+      <div class="row-between">
+        <span class="label">SON EŞİTLENEN SOHBETLER</span>
+        <span class="mono-muted" id="totalSyncedLabel">0 mesaj</span>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="empty">Henüz eşitlenen sohbet yok.</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
