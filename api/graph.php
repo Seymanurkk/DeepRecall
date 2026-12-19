@@ -24,6 +24,7 @@ $lobeAnchors = [
     'parietal'   => ['x' => 0.56, 'y' => 0.28, 'rx' => 0.11, 'ry' => 0.08], // Ders Çalışma (Parietal)
     'temporal'   => ['x' => 0.52, 'y' => 0.61, 'rx' => 0.11, 'ry' => 0.07], // Kişiler & Anılar (Temporal/Hippocampus)
     'occipital'  => ['x' => 0.74, 'y' => 0.47, 'rx' => 0.08, 'ry' => 0.09], // Makale Yazma (Occipital/Association)
+    'cerebellum' => ['x' => 0.64, 'y' => 0.76, 'rx' => 0.09, 'ry' => 0.06], // Yazılım Projeleri (Cerebellum / Motor)
 ];
 
 $lobeCounters = [];

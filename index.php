@@ -112,6 +112,10 @@ $baseUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : '
         <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 17H7A5 5 0 0 1 7 7h2M15 7h2a5 5 0 1 1 0 10h-2M8 12h8"/></svg>
       </button>
 
+      <button data-view="dev" onclick="DRApp.switchView('dev')" title="Yazılım Projeleri & Prompt DNA (Claude Code · Codex · Antigravity)" class="ribbon-btn w-9 h-9 rounded-lg flex items-center justify-center">
+        <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      </button>
+
       <button data-view="deepseek" onclick="DRApp.switchView('deepseek')" title="DeepSeek Ara AI" class="ribbon-btn w-9 h-9 rounded-lg flex items-center justify-center">
         <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
       </button>
@@ -244,6 +248,7 @@ $baseUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : '
               <option value="tez-yazma">Tez Yazma</option>
               <option value="ingilizce-calisma">İngilizce Çalışma</option>
               <option value="kisiler-gunluk-hayat">Kişiler &amp; Günlük Hayat</option>
+              <option value="yazilim-projeleri">Yazılım Projeleri (Min. Token)</option>
             </select>
           </div>
           <div class="flex items-center gap-2">
@@ -405,6 +410,92 @@ $baseUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : '
               <pre id="mcpLiveOutput" class="bg-[#0A0A0C] border border-white/[0.075] rounded-lg p-3 text-[11px] font-mono text-zinc-300 h-44 overflow-auto select-text">// Doğrulamak için "MCP Sunucusunu Doğrula" butonuna tıklayın.</pre>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- VIEW: DEDICATED SOFTWARE PROJECTS & DEEPSEEK PROMPT DNA (CLAUDE CODE · CODEX · ANTIGRAVITY) -->
+      <section id="view-dev" class="view-section hidden p-6 max-w-6xl mx-auto space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.075] pb-4">
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">ULTRA-MINIMAL DEV MEMORY · TOKEN-FIRST · PROMPT DNA</div>
+            <h2 class="text-[20px] font-semibold tracking-tight text-white mt-0.5">Yazılım Projeleri &amp; Kullanıcı Prompt DNA</h2>
+            <p class="text-[13px] text-zinc-400 mt-1">Claude Code, Codex ve Antigravity projeleri için ayrı izole alan: ham kaynak kodu asla depolanmaz; yalnızca istekler, yapılan işlemler, dosya adları ve hatalar minimum token (~1–2 KB) boyutunda tutulur.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="DRApp.runSampleDevSync()" class="btn-secondary px-3 py-1.5 rounded-lg text-[12px]">Test: Kodlama Oturumu Aktar</button>
+            <button onclick="DRApp.refreshPromptDna(true)" class="btn-primary px-3.5 py-1.5 rounded-lg text-[12px]">DeepSeek ile Prompt DNA Ölç</button>
+          </div>
+        </div>
+
+        <!-- Top Grid: DeepSeek Prompt DNA Profiler + Isolated Software Projects Ledger -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left (7 cols): Prompt DNA & Behavioral Measurement -->
+          <div class="lg:col-span-7 dr-surface rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-white/[0.06] pb-3">
+              <div>
+                <div class="text-[10.5px] font-mono uppercase tracking-wider text-zinc-500">DEEPSEEK PROMPT DNA ANALİZİ</div>
+                <h3 id="dnaArchetype" class="text-[15px] font-semibold text-white mt-0.5">Henüz prompt verisi ölçülmedi</h3>
+              </div>
+              <span id="dnaPromptCount" class="text-[11px] font-mono text-zinc-400 px-2 py-0.5 rounded bg-white/[0.05] tabular-nums">0 prompt</span>
+            </div>
+
+            <div id="dnaSummaryBox" class="text-[12.5px] text-zinc-400 leading-relaxed">
+              Kullanıcı girdilerinden nicel metrikler (kelime yoğunluğu, teknik terim oranı, tasarım/maliyet hassasiyeti, iterasyon hızı) hesaplanıp DeepSeek ile analiz edilir ve <code>_USER_PROFILE.md</code> içine yazılarak tüm kodlama ajanlarına otomatik aktarılır.
+            </div>
+
+            <!-- 5 Precision Behavioral Metric Bars -->
+            <div id="dnaMetricBars" class="space-y-2.5 tabular-nums"></div>
+
+            <!-- Auto-Playbook for Coding Agents -->
+            <div class="pt-3 border-t border-white/[0.06]">
+              <div class="text-[10.5px] font-mono uppercase tracking-wider text-zinc-500 mb-2">AJANLAR İÇİN OTOMATİK ÇALIŞMA KURALLARI (_USER_PROFILE.md)</div>
+              <ul id="dnaPlaybookList" class="space-y-1.5 text-[12px] text-zinc-300"></ul>
+            </div>
+
+            <!-- Quick Custom Prompt Measurement Box -->
+            <form onsubmit="event.preventDefault(); DRApp.analyzeCustomPromptDna();" class="flex items-center gap-2 pt-3 border-t border-white/[0.06]">
+              <input id="dnaCustomPromptInput" type="text" placeholder="Örnek bir promptunu girerek anında nicel + DeepSeek analizi ekle…" class="flex-1 bg-[#0A0A0C] border border-white/[0.09] focus:border-white/25 rounded-lg px-3 py-1.5 text-[12px] text-white outline-none select-text" />
+              <button type="submit" class="btn-secondary px-3 py-1.5 rounded-lg text-[11.5px] whitespace-nowrap">Analize Ekle</button>
+            </form>
+          </div>
+
+          <!-- Right (5 cols): Isolated Ultra-Minimal Software Projects Ledger -->
+          <div class="lg:col-span-5 dr-surface rounded-xl p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between border-b border-white/[0.06] pb-3 mb-3">
+                <div>
+                  <div class="text-[10.5px] font-mono uppercase tracking-wider text-zinc-500">İZOLASYONLU ALAN: YAZILIM PROJELERİ</div>
+                  <h3 class="text-[14px] font-semibold text-white mt-0.5">Minimum Token Proje Günlükleri</h3>
+                </div>
+                <span class="text-[10.5px] font-mono text-teal-400">MAX ~2.8 KB</span>
+              </div>
+              <div id="devProjectsList" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="p-3 rounded-lg bg-[#0A0A0C] border border-white/[0.06] text-[11.5px] text-zinc-400">
+              <strong class="text-zinc-200">Otomatik Sıkıştırma Politikası:</strong> Her proje günlüğü <code>2.8 KB</code> (~700 token) sınırını aştığında DeepSeek eski satırları otomatik sıkıştırır; ham kaynak kodu asla depolanmaz.
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Agent Coding Auto-Sync Setup (Claude Code · OpenAI Codex · Antigravity) -->
+        <div class="dr-surface rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[10.5px] font-mono uppercase tracking-wider text-zinc-500">OTOMATİK KODLAMA AJANI KURULUMU</div>
+              <h3 class="text-[14px] font-semibold text-white mt-0.5">Claude Code · OpenAI Codex · Antigravity</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="seg-group flex items-center text-[11.5px] font-medium">
+                <button data-dev-agent="claude-code" onclick="DRApp.selectDevAgent('claude-code')" class="dev-agent-btn seg-item active px-3 py-1">Claude Code</button>
+                <button data-dev-agent="codex" onclick="DRApp.selectDevAgent('codex')" class="dev-agent-btn seg-item px-3 py-1">OpenAI Codex</button>
+                <button data-dev-agent="antigravity" onclick="DRApp.selectDevAgent('antigravity')" class="dev-agent-btn seg-item px-3 py-1">Antigravity</button>
+              </div>
+              <button onclick="DRApp.copyDevAgentConfig()" class="btn-secondary px-2.5 py-1 rounded-md text-[11.5px]">Kopyala</button>
+            </div>
+          </div>
+          <div id="devAgentGuide" class="text-[12.5px] text-zinc-400"></div>
+          <pre id="devAgentConfigCode" class="bg-[#0A0A0C] border border-white/[0.075] rounded-lg p-3.5 text-[11.5px] font-mono text-zinc-200 overflow-x-auto select-text"></pre>
         </div>
       </section>
 
@@ -603,7 +694,7 @@ $baseUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : '
             <h2 class="text-[20px] font-semibold tracking-tight text-white mt-0.5" data-i18n="cli_title">Admin CLI Konsolu</h2>
             <p class="text-[13px] text-zinc-400 mt-1" data-i18n="cli_subtitle">SSH (php cli/deeprecall-admin.php) veya bu yetkili konsol üzerinden sistem denetimi yapın.</p>
           </div>
-          <input id="adminCliKey" type="password" value="deeprecall-admin" placeholder="Admin Key" class="bg-[#151518] border border-white/[0.1] rounded-lg px-3 py-1.5 text-[12px] font-mono text-zinc-200 outline-none w-44 select-text" />
+          <input id="adminCliKey" type="password" autocomplete="off" placeholder="Admin CLI Key (.env)" class="bg-[#151518] border border-white/[0.1] rounded-lg px-3 py-1.5 text-[12px] font-mono text-zinc-200 outline-none w-52 select-text" />
         </div>
 
         <div class="flex flex-wrap gap-1.5">
@@ -660,6 +751,7 @@ $baseUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : '
               <option value="tez-yazma">Tez Yazma</option>
               <option value="ingilizce-calisma">İngilizce Çalışma</option>
               <option value="kisiler-gunluk-hayat">Kişiler &amp; Günlük Hayat</option>
+              <option value="yazilim-projeleri">Yazılım Projeleri (Min. Token)</option>
             </select>
           </div>
           <div>

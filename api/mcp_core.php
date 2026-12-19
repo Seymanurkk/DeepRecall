@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/deepseek.php';
+require_once __DIR__ . '/dev_sync.php';
 
 function dr_record_mcp_sync_event(string $agent, string $action, string $noteId, string $title, string $domain, string $summary, int $tokens): void
 {
@@ -129,15 +130,41 @@ function dr_mcp_handle_request(array $req): ?array
                     'prompts' => ['listChanged' => true]
                 ],
                 'instructions' => "DEEPRECALL AUTONOMOUS MEMORY PROTOCOL (ALWAYS-ON):\n"
-                    . "1. ALWAYS RECALL FIRST: At the start of a conversation or whenever the user mentions any past topic, study note, thesis, article, English word, or person, AUTOMATICALLY call `get_master_context` or `recall_memory` BEFORE responding so nothing from previous sessions is ever forgotten.\n"
-                    . "2. ALWAYS AUTO-SYNC NEW INFORMATION: Whenever the user shares new facts, study notes, preferences, personal details, files, decisions, or ideas in chat, AUTOMATICALLY call `auto_sync_turn` in the same turn to distill and cumulatively store it in the user's local Obsidian .md vault without waiting to be asked.\n"
-                    . "3. ADAPT TO THE USER: Read the user's cognitive profile inside `get_master_context` and tailor all explanations and summaries to their personal working style.\n"
-                    . "4. NEVER OVERWRITE: Past memories are cumulative — append onto matching notes and link concepts with [[WikiLinks]]."
+                    . "1. ALWAYS RECALL FIRST: At the start of a conversation or whenever the user mentions any past topic, software project, study note, thesis, article, English word, or person, AUTOMATICALLY call `get_master_context` or `recall_memory` BEFORE responding.\n"
+                    . "2. PERSONAL NOTES vs SOFTWARE PROJECTS:\n"
+                    . "   - For personal knowledge/study/thesis/articles/people: call `auto_sync_turn`.\n"
+                    . "   - For SOFTWARE CODING PROJECTS (Claude Code, Codex, Antigravity): ALWAYS call `sync_dev_session` instead! NEVER send full source code files — send ONLY project_name, user_prompt, concise 1-line actions, errors/fixes, and changed filenames so token cost stays ultra-minimal (~1 KB).\n"
+                    . "3. ADAPT TO THE PROMPTER'S DNA: Read the user's Prompt DNA & Agent Playbook in `_USER_PROFILE.md` (via `get_master_context` or `get_prompt_dna`) and strictly match their preferred communication & quality bar.\n"
+                    . "4. NEVER OVERWRITE: Past memories are cumulative."
             ]);
 
         case 'tools/list':
             return $ok([
                 'tools' => [
+                    [
+                        'name' => 'sync_dev_session',
+                        'description' => 'ULTRA-MINIMAL SOFTWARE PROJECT SYNC (Claude Code, Codex, Antigravity): Logs ONLY concise user requests, actions taken, changed filenames, and errors/fixes into the separate `yazilim-projeleri` domain (~1-2 KB max, ZERO raw source code dumps) and updates the user’s DeepSeek Prompt DNA profile.',
+                        'inputSchema' => [
+                            'type' => 'object',
+                            'properties' => [
+                                'agent' => ['type' => 'string', 'enum' => ['claude-code', 'codex', 'antigravity'], 'description' => 'Coding agent name'],
+                                'project_name' => ['type' => 'string', 'description' => 'Repository or software project name'],
+                                'user_prompt' => ['type' => 'string', 'description' => 'What the user asked for (used to measure Prompt DNA)'],
+                                'actions' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Concise 1-line bullets of completed engineering actions (NO raw code)'],
+                                'errors' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Concise 1-line errors encountered and how they were fixed'],
+                                'changed_files' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Changed filenames only'],
+                                'repo_size_mb' => ['type' => 'number', 'description' => 'Approximate repository size in MB (for token savings telemetry)'],
+                                'file_count' => ['type' => 'integer', 'description' => 'Approximate file count in repository'],
+                                'stack' => ['type' => 'string', 'description' => 'Tech stack summary (e.g. PHP 8, Tailwind, Chrome MV3)']
+                            ],
+                            'required' => ['project_name']
+                        ]
+                    ],
+                    [
+                        'name' => 'get_prompt_dna',
+                        'description' => 'Returns the user’s quantitatively calculated + DeepSeek-analyzed Prompt DNA profile and Agent Playbook so coding agents adapt to how this user writes prompts.',
+                        'inputSchema' => ['type' => 'object', 'properties' => (object)[]]
+                    ],
                     [
                         'name' => 'auto_sync_turn',
                         'description' => 'AUTONOMOUS MEMORY SYNC: Call automatically whenever the user shares new knowledge, notes, personal details, preferences, files, or decisions in conversation. Automatically classifies the domain, distills via DeepSeek into ~1 KB Markdown, appends onto any matching existing note (or creates a new synapse with [[WikiLinks]]), and updates the user’s local Obsidian vault.',
@@ -296,6 +323,17 @@ function dr_mcp_handle_request(array $req): ?array
         case 'tools/call':
             $toolName = (string)($params['name'] ?? '');
             $args = is_array($params['arguments'] ?? null) ? $params['arguments'] : [];
+
+            if ($toolName === 'sync_dev_session') {
+                $res = dr_sync_dev_session($args);
+                return $ok(['content' => [['type' => 'text', 'text' => json_encode($res, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)]]]);
+            }
+
+            if ($toolName === 'get_prompt_dna') {
+                $dna = dr_read_storage_json('prompt_dna.json', ['prompts' => [], 'metrics' => [], 'analysis' => null]);
+                $metrics = dr_compute_prompt_metrics($dna['prompts'] ?? []);
+                return $ok(['content' => [['type' => 'text', 'text' => json_encode(['metrics' => $metrics, 'analysis' => $dna['analysis'] ?? null], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)]]]);
+            }
 
             if ($toolName === 'auto_sync_turn') {
                 $userMsg = trim((string)($args['user_message'] ?? ''));

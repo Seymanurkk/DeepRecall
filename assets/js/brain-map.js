@@ -264,11 +264,12 @@ class DeepRecallBrainEngine {
 
     const lang = this.getLang();
     const lobeMap = [
-      { key: 'prefrontal', domain: 'tez-yazma', cx: 0.26, cy: 0.43, rx: 0.10, ry: 0.13, callX: 0.13, callY: 0.18 },
-      { key: 'parietal', domain: 'ders-calisma', cx: 0.54, cy: 0.28, rx: 0.13, ry: 0.10, callX: 0.50, callY: 0.09 },
-      { key: 'occipital', domain: 'makale-yazma', cx: 0.73, cy: 0.46, rx: 0.10, ry: 0.13, callX: 0.86, callY: 0.19 },
-      { key: 'broca', domain: 'ingilizce-calisma', cx: 0.35, cy: 0.62, rx: 0.09, ry: 0.09, callX: 0.16, callY: 0.87 },
-      { key: 'temporal', domain: 'kisiler-gunluk-hayat', cx: 0.53, cy: 0.61, rx: 0.13, ry: 0.10, callX: 0.82, callY: 0.87 }
+      { key: 'prefrontal', domain: 'tez-yazma', cx: 0.26, cy: 0.43, rx: 0.10, ry: 0.13, callX: 0.13, callY: 0.16 },
+      { key: 'parietal', domain: 'ders-calisma', cx: 0.54, cy: 0.28, rx: 0.13, ry: 0.10, callX: 0.50, callY: 0.08 },
+      { key: 'occipital', domain: 'makale-yazma', cx: 0.73, cy: 0.46, rx: 0.10, ry: 0.13, callX: 0.87, callY: 0.17 },
+      { key: 'broca', domain: 'ingilizce-calisma', cx: 0.35, cy: 0.62, rx: 0.09, ry: 0.09, callX: 0.13, callY: 0.87 },
+      { key: 'temporal', domain: 'kisiler-gunluk-hayat', cx: 0.50, cy: 0.61, rx: 0.12, ry: 0.09, callX: 0.50, callY: 0.90 },
+      { key: 'cerebellum', domain: 'yazilim-projeleri', cx: 0.65, cy: 0.75, rx: 0.10, ry: 0.07, callX: 0.86, callY: 0.86 }
     ];
 
     lobeMap.forEach((lb) => {

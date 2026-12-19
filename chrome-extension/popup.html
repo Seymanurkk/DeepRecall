@@ -42,11 +42,22 @@
     <section class="card">
       <div class="toggle-row">
         <div>
-          <div class="toggle-title">Otomatik Senkronizasyon</div>
-          <div class="toggle-desc">Her yeni mesaj, dosya ve AI yanıtını otomatik çek</div>
+          <div class="toggle-title">Otomatik Senkronizasyon (Al)</div>
+          <div class="toggle-desc">Her yeni mesaj, dosya ve AI yanıtını DeepRecall'a çek</div>
         </div>
         <label class="switch">
           <input type="checkbox" id="chkAutoSync" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-title">Otomatik Hafıza Aktarımı (Ver)</div>
+          <div class="toggle-desc">Emir vermeden ilgili DeepRecall notlarını Claude/GPT/Gemini'ye ekle</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chkAutoInject" checked />
           <span class="slider"></span>
         </label>
       </div>

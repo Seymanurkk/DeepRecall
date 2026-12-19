@@ -1,7 +1,8 @@
-# Secrets & Local Configuration (NEVER COMMIT API KEYS)
-config.local.php
+# Secrets & Local Configuration (NEVER COMMIT REAL KEYS)
 .env
 .env.*
+!.env.example
+config.local.php
 
 # User's Local-First Personal Vault & Runtime Storage
 vault/*/*.md
@@ -11,9 +12,14 @@ vault/assets/*
 !vault/assets/.gitkeep
 storage/*.json
 
-# OS & Editor Artifacts
+# OS & Editor / Local Agent Artifacts
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+.agents/
+.claude/
+.mcp.json
+AGENTS.md
 *.log
+*.bak

@@ -17,11 +17,13 @@ $data = dr_get_json_body();
 $adminKey = (string)($data['admin_key'] ?? '');
 $rawCmd = trim((string)($data['command'] ?? 'help'));
 
-if (!hash_equals(DEEPRECALL_ADMIN_KEY, $adminKey)) {
+if (DEEPRECALL_ADMIN_KEY === '' || !hash_equals(DEEPRECALL_ADMIN_KEY, $adminKey)) {
     dr_log_audit('ADMIN_CLI_DENIED', 'Unauthorized Admin CLI access attempt', 'unknown');
     dr_json_response([
         'ok' => false,
-        'error' => 'Yetkisiz erişim: Geçersiz Admin CLI anahtarı. (Varsayılan demo anahtarı: deeprecall-admin)'
+        'error' => DEEPRECALL_ADMIN_KEY === ''
+            ? 'DEEPRECALL_ADMIN_KEY (.env içinde) tanımlı olmadığı için Admin CLI güvenlik gereği kilitlidir.'
+            : 'Yetkisiz erişim: Geçersiz Admin CLI anahtarı.'
     ], 403);
 }
 

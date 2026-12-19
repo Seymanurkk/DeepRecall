@@ -8,6 +8,7 @@ const DEFAULT_SETTINGS = {
   serverUrl: 'http://127.0.0.1:8088',
   bearerToken: '',
   autoSync: true,
+  autoInject: true,
   domain: 'auto',
   useAiSummary: true,
   showFloatingPill: true
@@ -102,8 +103,38 @@ async function pingServer() {
   return json;
 }
 
+async function fetchContextForPrompt(payload) {
+  const settings = await getSettings();
+  const base = (settings.serverUrl || DEFAULT_SETTINGS.serverUrl).replace(/\/+$/, '');
+  const headers = { 'Content-Type': 'application/json' };
+  if (settings.bearerToken) {
+    headers['Authorization'] = `Bearer ${settings.bearerToken}`;
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2200);
+  try {
+    const resp = await fetch(`${base}/api/context_inject.php`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    const json = await resp.json();
+    return json;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || !message.type) return false;
+
+  if (message.type === 'DR_FETCH_CONTEXT') {
+    fetchContextForPrompt(message.payload)
+      .then((res) => sendResponse({ ok: true, data: res }))
+      .catch((err) => sendResponse({ ok: false, error: err.message }));
+    return true;
+  }
 
   if (message.type === 'DR_SYNC_CONVERSATION') {
     syncConversationToServer(message.payload)

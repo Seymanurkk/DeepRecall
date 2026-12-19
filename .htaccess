@@ -1,5 +1,5 @@
-# DeepRecall — Apache Shared Hosting Configuration
-Options -Indexes
+# DeepRecall — Hardened Apache Shared Hosting Configuration
+Options -Indexes -MultiViews
 
 # PWA Manifest & Service Worker MIME / Cache Headers
 <IfModule mod_mime.c>
@@ -9,6 +9,7 @@ Options -Indexes
 
 <IfModule mod_php.c>
     php_flag display_errors Off
+    php_flag expose_php Off
     php_value upload_max_filesize 32M
     php_value post_max_size 36M
 </IfModule>
@@ -17,7 +18,9 @@ Options -Indexes
     Header set X-Content-Type-Options "nosniff"
     Header set X-Frame-Options "SAMEORIGIN"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
     Header set X-DeepRecall-Privacy "Local-First-Zero-External-Upload"
+    Header unset X-Powered-By
 
     <FilesMatch "^(sw\.js|manifest\.webmanifest)$">
         Header set Cache-Control "no-cache, no-store, must-revalidate"
@@ -25,15 +28,33 @@ Options -Indexes
     </FilesMatch>
 </IfModule>
 
-# Protect sensitive config & CLI files from web access
-<FilesMatch "^(config\.php|config\.local\.php|config\.local\.example\.php|README\.md|\.env)$">
+# Block ALL dotfiles (.env, .env.local, .env.production, .git, .htaccess, etc.)
+<FilesMatch "^\.">
     <IfModule mod_authz_core.c>
         Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Block sensitive config, router, templates, backups, and markdown source files from direct HTTP access
+<FilesMatch "^(config(\.local)?(\.example)?\.php|router\.php|README\.md|.*\.env.*|.*\.(bak|old|orig|sql|log|md))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
     </IfModule>
 </FilesMatch>
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^cli/ - [F,L]
-    RewriteRule ^storage/ - [F,L]
+    # Deny hidden directories (.git, .agents, etc.) and internal server directories
+    RewriteRule (^|/)\. - [F,L]
+    RewriteRule ^(cli|storage|mcp)/ - [F,L]
+    # Allow generated images in vault/assets/, block direct raw .md downloads in vault/
+    RewriteRule ^vault/(?!assets/).*$ - [F,L]
 </IfModule>

@@ -6,6 +6,7 @@ const DEFAULTS = {
   serverUrl: 'http://127.0.0.1:8088',
   bearerToken: '',
   autoSync: true,
+  autoInject: true,
   domain: 'auto',
   useAiSummary: true,
   showFloatingPill: true
@@ -18,6 +19,7 @@ async function loadState() {
   const s = { ...DEFAULTS, ...(data.dr_settings || {}) };
 
   document.getElementById('chkAutoSync').checked = s.autoSync !== false;
+  document.getElementById('chkAutoInject').checked = s.autoInject !== false;
   document.getElementById('chkAiSummary').checked = s.useAiSummary !== false;
   document.getElementById('chkFloatingPill').checked = s.showFloatingPill !== false;
   document.getElementById('selDomain').value = s.domain || 'auto';
@@ -102,6 +104,7 @@ async function saveSettings(showToast = true) {
     serverUrl: document.getElementById('inpServerUrl').value.trim().replace(/\/+$/, '') || DEFAULTS.serverUrl,
     bearerToken: document.getElementById('inpToken').value.trim(),
     autoSync: document.getElementById('chkAutoSync').checked,
+    autoInject: document.getElementById('chkAutoInject').checked,
     useAiSummary: document.getElementById('chkAiSummary').checked,
     showFloatingPill: document.getElementById('chkFloatingPill').checked,
     domain: document.getElementById('selDomain').value
@@ -122,7 +125,7 @@ function setFeedback(msg, isError) {
 document.addEventListener('DOMContentLoaded', () => {
   loadState();
 
-  ['chkAutoSync', 'chkAiSummary', 'chkFloatingPill', 'selDomain'].forEach((id) => {
+  ['chkAutoSync', 'chkAutoInject', 'chkAiSummary', 'chkFloatingPill', 'selDomain'].forEach((id) => {
     document.getElementById(id).addEventListener('change', () => saveSettings(false));
   });
 

@@ -21,6 +21,7 @@ const DRApp = {
     lastDeepSeekQuestion: '',
     brainEngine: null,
     mcpClient: 'claude',
+    devAgent: 'claude-code',
     lastSyncCount: -1,
     deferredInstallPrompt: null,
     swRegistration: null
@@ -32,6 +33,7 @@ const DRApp = {
     this.bindGlobalShortcuts();
     this.applyLanguage(this.state.lang);
     this.renderMcpPlatformConfig();
+    this.renderDevAgentConfig();
     await this.refreshAll();
     await this.loadSyncFeed(true);
     await this.loadContractStatus();
@@ -210,6 +212,7 @@ const DRApp = {
       flow: this.t('nav_flow'),
       vault: this.t('nav_vault'),
       mcp: this.t('nav_mcp'),
+      dev: this.t('nav_dev'),
       deepseek: this.t('nav_deepseek'),
       tokens: this.t('nav_tokens'),
       verify: this.t('nav_verify'),
@@ -387,6 +390,8 @@ const DRApp = {
       this.loadDeepSeekStatus();
     } else if (viewName === 'mcp') {
       this.loadSyncFeed(true);
+    } else if (viewName === 'dev') {
+      this.loadDevWorkspace();
     }
   },
 
@@ -965,6 +970,197 @@ const DRApp = {
       prompts: (promptList.result?.prompts || []).map(p => p.name)
     }, null, 2);
     this.toast('MCP 2025-03-26 sunucusu doğrulandı (7 araç aktif).');
+  },
+
+  // DEDICATED SOFTWARE PROJECTS & DEEPSEEK PROMPT DNA WORKSPACE
+  async loadDevWorkspace() {
+    try {
+      const res = await fetch('api/dev_sync.php').then(r => r.json());
+      if (!res.ok) return;
+      this.renderDevProjects(res.projects || []);
+      this.renderPromptDna(res.prompt_dna?.metrics, res.prompt_dna?.analysis);
+      this.renderDevAgentConfig();
+    } catch (e) {
+      this.toast('Yazılım alanı yüklenemedi: ' + e.message, true);
+    }
+  },
+
+  renderDevProjects(projects) {
+    const el = document.getElementById('devProjectsList');
+    if (!el) return;
+    if (!projects.length) {
+      el.innerHTML = '<div class="text-zinc-500 text-[12px] py-6 text-center">Henüz yazılım projesi günlüğü yok. Claude Code, Codex veya Antigravity bağladığınızda ya da "Test" butonuna bastığınızda burada minimum token boyutunda listelenir.</div>';
+      return;
+    }
+    el.innerHTML = projects.map(p => `
+      <div onclick="DRApp.openNote('${p.id}', true)" class="cursor-pointer p-3 rounded-lg bg-[#0A0A0C] border border-white/[0.07] hover:border-white/20 transition">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[13px] font-medium text-white truncate">${window.DR_Markdown.escapeHtml(p.title)}</span>
+          <span class="text-[10.5px] font-mono text-teal-400 shrink-0">${p.kb} KB · ${p.tokens} tok</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 mt-1.5 text-[10.5px] font-mono text-zinc-500 tabular-nums">
+          <span>${p.repo_size_mb} MB depo (${p.file_count} dosya) ➔ -%${p.savings_percent}</span>
+          <span>${p.append_count} kayıt</span>
+        </div>
+      </div>
+    `).join('');
+  },
+
+  renderPromptDna(metrics, analysis) {
+    if (!metrics) return;
+    const countEl = document.getElementById('dnaPromptCount');
+    if (countEl) countEl.textContent = `${metrics.total_prompts || 0} prompt · ort. ${metrics.avg_words || 0} kelime`;
+
+    const archEl = document.getElementById('dnaArchetype');
+    const sumEl = document.getElementById('dnaSummaryBox');
+    const playEl = document.getElementById('dnaPlaybookList');
+    const barsEl = document.getElementById('dnaMetricBars');
+
+    if (analysis && analysis.archetype) {
+      archEl.textContent = analysis.archetype;
+      sumEl.innerHTML = `
+        <p class="text-zinc-300">${window.DR_Markdown.escapeHtml(analysis.communication_style || '')}</p>
+        <p class="text-zinc-400 mt-1">${window.DR_Markdown.escapeHtml(analysis.request_pattern || '')}</p>
+        <div class="text-[10.5px] font-mono text-zinc-500 mt-1.5">Dil: ${window.DR_Markdown.escapeHtml(metrics.language_profile || '—')} · Motor: ${window.DR_Markdown.escapeHtml(analysis.analyzed_by || 'deepseek')}</div>
+      `;
+      playEl.innerHTML = (analysis.agent_playbook || []).map(rule =>
+        `<li class="flex items-start gap-2"><span class="text-teal-400 font-mono">→</span><span>${window.DR_Markdown.escapeHtml(rule)}</span></li>`
+      ).join('');
+    } else if (playEl) {
+      playEl.innerHTML = '<li class="text-zinc-500">İlk promptlar eklendiğinde DeepSeek otomatik ajan kurallarını çıkaracaktır.</li>';
+    }
+
+    const s = metrics.scores || {};
+    const dims = [
+      { label: 'Doğrudanlık & Net Komut', val: s.directness || 0 },
+      { label: 'Teknik & Mimari Derinlik', val: s.technical_depth || 0 },
+      { label: 'Tasarım & Kalite Standardı', val: s.design_craft || 0 },
+      { label: 'Hızlı İterasyon & Hata Çözümü', val: s.iteration_speed || 0 },
+      { label: 'Token & Maliyet Bilinci', val: s.token_cost_awareness || 0 }
+    ];
+    if (barsEl) {
+      barsEl.innerHTML = dims.map(d => `
+        <div>
+          <div class="flex justify-between text-[11.5px] mb-1">
+            <span class="text-zinc-400">${d.label}</span>
+            <span class="font-mono text-zinc-200">${d.val} / 100</span>
+          </div>
+          <div class="h-1.5 rounded-full bg-[#0A0A0C] border border-white/[0.06] overflow-hidden">
+            <div class="h-full bg-teal-400/90 transition-all duration-300" style="width:${d.val}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+  },
+
+  async refreshPromptDna(force = true) {
+    this.toast('DeepSeek kullanıcı Prompt DNA profilini analiz ediyor…');
+    const res = await fetch('api/dev_sync.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'analyze_dna', force })
+    }).then(r => r.json());
+    if (res.ok) {
+      this.renderPromptDna(res.metrics, res.analysis);
+      this.toast('Prompt DNA güncellendi ve _USER_PROFILE.md içine işlendi.');
+    }
+  },
+
+  async analyzeCustomPromptDna() {
+    const inp = document.getElementById('dnaCustomPromptInput');
+    const txt = (inp?.value || '').trim();
+    if (!txt) return;
+    inp.value = '';
+    this.toast('Prompt ölçülüyor ve DeepSeek ile analiz ediliyor…');
+    const res = await fetch('api/dev_sync.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'analyze_dna', sample_prompt: txt, agent: this.state.devAgent || 'antigravity' })
+    }).then(r => r.json());
+    if (res.ok) {
+      this.renderPromptDna(res.metrics, res.analysis);
+      this.toast('Prompt eklendi ve DNA profili güncellendi.');
+    }
+  },
+
+  async runSampleDevSync() {
+    this.toast('Kodlama oturumu minimum token formatında aktarılıyor…');
+    const res = await fetch('api/dev_sync.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        agent: this.state.devAgent || 'claude-code',
+        project_name: 'DeepRecall',
+        repo_size_mb: 142.5,
+        file_count: 1850,
+        stack: 'PHP 8.3 · Tailwind · MCP · Chrome MV3',
+        user_prompt: 'Claude Code, Codex ve Antigravity yazılım projeleri için ayrı alan aç, ham dosya boyutu şişmesin minimum tokenla yapılan işlemleri, hataları ve istekleri kaydet ve DeepSeek ile prompt tarzımı analiz et.',
+        actions: [
+          'yazilim-projeleri izole beyin lobu (Serebellum) oluşturuldu',
+          'api/dev_sync.php minimum 2.8 KB token bütçeli sıkıştırma motoru eklendi',
+          'DeepSeek nicel + davranışsal Prompt DNA ölçümleyici entegre edildi'
+        ],
+        errors: [
+          'Büyük repolarda tam kod kaydı bağlamı şişiriyordu ➔ ULTRA_MINIMAL_DEV_LOG politikasıyla çözüldü'
+        ],
+        changed_files: ['config.php', 'api/dev_sync.php', 'api/mcp_core.php', 'mcp/dev-agent-sync.php']
+      })
+    }).then(r => r.json());
+    if (res.ok) {
+      await this.refreshAll();
+      await this.loadDevWorkspace();
+      this.toast(`Aktarıldı: ${res.note.repo_size_mb} MB repo ➔ ${res.note.kb} KB (${res.note.tokens} tok)`);
+    }
+  },
+
+  selectDevAgent(agent) {
+    this.state.devAgent = agent;
+    document.querySelectorAll('.dev-agent-btn').forEach(b => b.classList.toggle('active', b.dataset.devAgent === agent));
+    this.renderDevAgentConfig();
+  },
+
+  renderDevAgentConfig() {
+    const guide = document.getElementById('devAgentGuide');
+    const code = document.getElementById('devAgentConfigCode');
+    if (!guide || !code) return;
+    const root = (document.getElementById('mcpLocalRootInput')?.value || '/Users/seymanurkanat/Desktop/DeepRecall').replace(/\/+$/, '');
+    const baseUrl = (document.getElementById('mcpBaseUrlInput')?.value || 'http://127.0.0.1:8088').replace(/\/+$/, '');
+    const hookScript = `${root}/mcp/dev-agent-sync.php`;
+    const stdioScript = `${root}/mcp/deeprecall-stdio.php`;
+    const agent = this.state.devAgent || 'claude-code';
+
+    if (agent === 'claude-code') {
+      guide.innerHTML = '<strong>Claude Code Otomatik Proje Eşitleme:</strong> <code>~/.claude/settings.json</code> dosyasına <code>Stop</code> kancasını ekleyin. Her görev bittiğinde yalnızca repo boyutu, değişen dosya adları, istekler, işlemler ve hatalar <code>~1 KB .md</code> olarak aktarılır.';
+      code.textContent = JSON.stringify({
+        hooks: {
+          Stop: [{
+            hooks: [{ type: 'command', command: `php "${hookScript}" --agent=claude-code` }]
+          }]
+        }
+      }, null, 2);
+    } else if (agent === 'codex') {
+      guide.innerHTML = '<strong>OpenAI Codex CLI Otomatik Eşitleme:</strong> <code>~/.codex/config.toml</code> dosyasına hem MCP sunucusunu hem de <code>notify</code> kancasını ekleyin. Codex her turn sonunda minimum token günlüğünü otomatik kaydeder.';
+      code.textContent = `notify = ["php", "${hookScript}"]
+
+[mcp_servers.deeprecall]
+command = "php"
+args = ["${stdioScript}"]`;
+    } else {
+      guide.innerHTML = '<strong>Antigravity (AGY) Native Lifecycle Hook (Tüm Projeler):</strong> <code>~/.gemini/config/hooks.json</code> (veya proje içi <code>.agents/hooks.json</code>) kurulduğunda Antigravity açtığınız her projeyi <code>SessionStart</code>, <code>PostToolUse</code> (hata yakalama) ve <code>Stop</code> olaylarında otomatik olarak minimum tokenla DeepRecall\'a aktarır.';
+      code.textContent = JSON.stringify({
+        'deeprecall-auto-dev-sync': {
+          enabled: true,
+          SessionStart: [{ type: 'command', command: `/Applications/MAMP/bin/php/php8.3.30/bin/php ${root}/mcp/antigravity-hook.php SessionStart`, timeout: 15 }],
+          PostToolUse: [{ matcher: 'run_command', hooks: [{ type: 'command', command: `/Applications/MAMP/bin/php/php8.3.30/bin/php ${root}/mcp/antigravity-hook.php PostToolUse`, timeout: 15 }] }],
+          Stop: [{ type: 'command', command: `/Applications/MAMP/bin/php/php8.3.30/bin/php ${root}/mcp/antigravity-hook.php Stop`, timeout: 25 }]
+        }
+      }, null, 2);
+    }
+  },
+
+  copyDevAgentConfig() {
+    navigator.clipboard.writeText(document.getElementById('devAgentConfigCode').textContent);
+    this.toast(`${(this.state.devAgent || 'DEV').toUpperCase()} yapılandırması kopyalandı.`);
   },
 
   // DEEPSEEK ARA AI

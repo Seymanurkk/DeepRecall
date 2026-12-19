@@ -20,6 +20,7 @@
 
   let settings = {
     autoSync: true,
+    autoInject: true,
     domain: 'auto',
     showFloatingPill: true,
     serverUrl: 'http://127.0.0.1:8088'
@@ -27,6 +28,10 @@
 
   const pendingAttachments = [];
   const capturedAttachmentNames = new Map();
+  const injectedIdsByConv = new Map();
+  const firstTurnDoneConvs = new Set();
+  let bypassNextSend = false;
+  let isInjecting = false;
   let lastSyncedSignature = '';
   let lastUrl = location.href;
   let debounceTimer = null;
@@ -239,8 +244,9 @@
     const clone = el.cloneNode(true);
     clone.querySelectorAll('button, svg, style, script, .sr-only, [aria-hidden="true"]').forEach((n) => n.remove());
     let txt = (clone.innerText || clone.textContent || '').trim();
-    // Strip common invisible/SR turn prefixes & boilerplate
+    // Strip common invisible/SR turn prefixes, DeepRecall auto-injected header (prevent recursive duplication), & boilerplate
     txt = txt
+      .replace(/\[DeepRecall Otomatik İkinci Beyin Bağlamı[\s\S]*?\[Bağlam Sonu[^\]]*\]\s*/g, '')
       .replace(/^(You said:|ChatGPT said:|Sen dedin ki:|ChatGPT dedi ki:|Claude said:|Gemini said:)\s*/i, '')
       .replace(/\n*(ChatGPT can make mistakes\.|ChatGPT hata yapabilir\.|Claude can make mistakes\.|Gemini hata yapabilir\.).*$/is, '')
       .replace(/\n{3,}/g, '\n\n')
@@ -633,6 +639,154 @@
     pillRefs.label.textContent = text;
     pillRefs.dot.className = `dot ${state}`;
   }
+
+  // =========================================================================
+  // 5B. ZERO-COMMAND AUTOMATIC CONTEXT INJECTION (DEEPRECALL -> CLAUDE/GPT/GEMINI)
+  // =========================================================================
+
+  function findActiveComposer() {
+    if (PLATFORM === 'claude') {
+      return document.querySelector('div.ProseMirror[contenteditable="true"], [data-testid="chat-input"], div[contenteditable="true"][role="textbox"]');
+    }
+    if (PLATFORM === 'chatgpt') {
+      return document.querySelector('#prompt-textarea, div.ProseMirror[contenteditable="true"], main textarea');
+    }
+    if (PLATFORM === 'gemini') {
+      return document.querySelector('.ql-editor[contenteditable="true"], rich-textarea [contenteditable="true"], div[contenteditable="true"][role="textbox"]');
+    }
+    return document.querySelector('[contenteditable="true"], textarea');
+  }
+
+  function findSendButton() {
+    const selectors = [
+      'button[data-testid="send-button"]',
+      'button[aria-label*="Send" i]',
+      'button[aria-label*="Gönder" i]',
+      'button.send-button',
+      'button[type="submit"]'
+    ];
+    for (const s of selectors) {
+      const btn = document.querySelector(s);
+      if (btn && !btn.disabled) return btn;
+    }
+    return null;
+  }
+
+  function getComposerText(el) {
+    if (!el) return '';
+    return (el.tagName === 'TEXTAREA' ? el.value : (el.innerText || el.textContent || '')).trim();
+  }
+
+  function setComposerText(el, fullText) {
+    if (!el) return;
+    el.focus();
+    if (el.tagName === 'TEXTAREA') {
+      const proto = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value');
+      if (proto && proto.set) proto.set.call(el, fullText);
+      else el.value = fullText;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+    // ProseMirror (Claude / ChatGPT) & Quill (Gemini) safe native replacement
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      if (!document.execCommand('insertText', false, fullText)) {
+        el.innerText = fullText;
+      }
+    } catch (_) {
+      el.innerText = fullText;
+    }
+    el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: fullText }));
+  }
+
+  function dispatchRealSend(composer) {
+    bypassNextSend = true;
+    const sendBtn = findSendButton();
+    if (sendBtn) {
+      sendBtn.click();
+    } else if (composer) {
+      composer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+    }
+    setTimeout(() => { bypassNextSend = false; }, 350);
+  }
+
+  async function interceptAndInjectMemory(composer) {
+    if (isInjecting) return;
+    const userText = getComposerText(composer);
+    if (!userText || userText.length < 3 || userText.includes('[DeepRecall Otomatik İkinci Beyin Bağlamı')) {
+      dispatchRealSend(composer);
+      return;
+    }
+
+    isInjecting = true;
+    updatePill('Hafıza bağlanıyor…', 'syncing');
+
+    const convId = getConversationId();
+    const isFirstTurn = !firstTurnDoneConvs.has(convId) && scrapeTurns().length === 0;
+    const alreadySet = injectedIdsByConv.get(convId) || new Set();
+
+    try {
+      const res = await chrome.runtime.sendMessage({
+        type: 'DR_FETCH_CONTEXT',
+        payload: {
+          query: userText,
+          platform: PLATFORM,
+          is_first_turn: isFirstTurn,
+          already_injected_ids: Array.from(alreadySet)
+        }
+      });
+
+      if (res && res.ok && res.data && res.data.should_inject && res.data.context_block) {
+        const merged = `${res.data.context_block}\n\n${userText}`;
+        setComposerText(composer, merged);
+        firstTurnDoneConvs.add(convId);
+        (res.data.injected_ids || []).forEach((id) => alreadySet.add(id));
+        injectedIdsByConv.set(convId, alreadySet);
+        const count = (res.data.matched_notes || []).length;
+        updatePill(`Hafıza eklendi (${count} not)`, 'ok');
+      } else {
+        firstTurnDoneConvs.add(convId);
+      }
+    } catch (_) {
+      // Never block sending if local server is offline
+    } finally {
+      isInjecting = false;
+      setTimeout(() => dispatchRealSend(composer), 60);
+    }
+  }
+
+  // Intercept Enter key inside composer (without Shift) before Claude/GPT/Gemini submits
+  document.addEventListener('keydown', (e) => {
+    if (bypassNextSend || !settings.autoInject) return;
+    if (e.key !== 'Enter' || e.shiftKey || e.metaKey || e.ctrlKey || e.isComposing) return;
+    const composer = findActiveComposer();
+    if (!composer || !(composer === e.target || composer.contains(e.target))) return;
+    const txt = getComposerText(composer);
+    if (!txt || txt.includes('[DeepRecall Otomatik İkinci Beyin Bağlamı')) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    interceptAndInjectMemory(composer);
+  }, true);
+
+  // Intercept Send button clicks before Claude/GPT/Gemini submits
+  document.addEventListener('click', (e) => {
+    if (bypassNextSend || !settings.autoInject) return;
+    const btn = e.target?.closest?.('button[data-testid="send-button"], button[aria-label*="Send" i], button[aria-label*="Gönder" i], button.send-button');
+    if (!btn || btn.disabled) return;
+    const composer = findActiveComposer();
+    if (!composer) return;
+    const txt = getComposerText(composer);
+    if (!txt || txt.includes('[DeepRecall Otomatik İkinci Beyin Bağlamı')) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    interceptAndInjectMemory(composer);
+  }, true);
 
   // =========================================================================
   // 6. BOOTSTRAP, OBSERVERS, HEARTBEAT & POPUP BRIDGE
